@@ -1,0 +1,11 @@
+# Build outputs & Code::Blocks local state
+obj/
+bin/
+*.o
+*.depend
+*.layout
+
+# Local player save / high-score files
+best_time.txt
+best_time_map*.txt
+campaign_progress.txt

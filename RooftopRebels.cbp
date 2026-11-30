@@ -32,17 +32,46 @@
 		</Build>
 		<Compiler>
 			<Add option="-Wall" />
+			<Add option="-std=c++17" />
 			<Add directory="include" />
 			<Add directory="C:/Program Files/CodeBlocks/MinGW/x86_64-w64-mingw32/include" />
 		</Compiler>
 		<Linker>
+			<Add option="-static-libgcc" />
+			<Add option="-static-libstdc++" />
 			<Add library="freeglut" />
 			<Add library="opengl32" />
 			<Add library="glu32" />
+			<Add library="winmm" />
 			<Add directory="C:/Program Files/CodeBlocks/MinGW/x86_64-w64-mingw32/lib" />
 		</Linker>
+		<Unit filename="include/AudioEngine.h" />
+		<Unit filename="include/Camera.h" />
+		<Unit filename="include/CityRenderer.h" />
+		<Unit filename="include/DataFragment.h" />
+		<Unit filename="include/Drone.h" />
+		<Unit filename="include/DroneRenderer.h" />
+		<Unit filename="include/FragmentRenderer.h" />
+		<Unit filename="include/Level.h" />
+		<Unit filename="include/MapDefinition.h" />
+		<Unit filename="include/MapManager.h" />
+		<Unit filename="include/Physics.h" />
+		<Unit filename="include/Player.h" />
+		<Unit filename="include/PlayerRenderer.h" />
 		<Unit filename="include/Renderer.h" />
 		<Unit filename="main.cpp" />
+		<Unit filename="src/AudioEngine.cpp" />
+		<Unit filename="src/Camera.cpp" />
+		<Unit filename="src/CityRenderer.cpp" />
+		<Unit filename="src/DataFragment.cpp" />
+		<Unit filename="src/Drone.cpp" />
+		<Unit filename="src/DroneRenderer.cpp" />
+		<Unit filename="src/FragmentRenderer.cpp" />
+		<Unit filename="src/Level.cpp" />
+		<Unit filename="src/MapManager.cpp" />
+		<Unit filename="src/Physics.cpp" />
+		<Unit filename="src/Player.cpp" />
+		<Unit filename="src/PlayerRenderer.cpp" />
 		<Unit filename="src/Renderer.cpp" />
 		<Extensions>
 			<lib_finder disable_auto="1" />

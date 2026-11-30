@@ -1,6 +1,6 @@
 # Rooftop Rebels
 
-A fast-paced 2D retro action-runner built in C++ using OpenGL fixed-function pipeline and FreeGLUT on Windows.
+A fast-paced 2.5D cyberpunk parkour action-runner and time-trial game built in C++ using the OpenGL fixed-function pipeline and FreeGLUT on Windows.
 
 ---
 
@@ -8,7 +8,12 @@ A fast-paced 2D retro action-runner built in C++ using OpenGL fixed-function pip
 
 - [x] **Milestone 0: Environment Setup & Toolchain Discovery** (Completed)
 - [x] **Milestone 1: Rendering Foundation & Scene Construction** (Completed)
-- [ ] **Milestone 2: Player Movement & Physics Controller** (Upcoming)
+- [x] **Milestone 2: Player Movement & Physics Controller** (Completed)
+- [x] **Milestone 3: Level System & Scrolling Camera** (Completed)
+- [x] **Milestone 4: Parkour Mechanics & Game States** (Completed)
+- [x] **Milestone 5: Time Trial & User Interface** (Completed)
+- [x] **Milestone 6: Visual Polish** (Completed)
+- [x] **Milestone 7: Stability & Regression Testing** (Completed — see [`docs/TEST_PLAN.md`](file:///c:/Users/suman/Documents/ALL%20Projects/Rooftop-Game/docs/TEST_PLAN.md))
 
 ---
 
@@ -25,61 +30,84 @@ A fast-paced 2D retro action-runner built in C++ using OpenGL fixed-function pip
 | **OpenGL Dev Libs** | `C:\Program Files\CodeBlocks\MinGW\x86_64-w64-mingw32\lib\libopengl32.a`, `libglu32.a` | 64-bit |
 | **OpenGL System DLLs** | `C:\Windows\System32\opengl32.dll`, `glu32.dll` | 64-bit |
 
-> **Architecture Requirement:** FreeGLUT and OpenGL libraries on this machine are 64-bit (`x86_64`). You **must** compile with the 64-bit MinGW-w64 compiler from Code::Blocks (`C:\Program Files\CodeBlocks\MinGW\bin\g++.exe`).
+> **Architecture Requirement:** FreeGLUT and OpenGL libraries on this machine are 64-bit (`x86_64`). Always compile with the 64-bit MinGW-w64 compiler bundled with Code::Blocks (`C:\Program Files\CodeBlocks\MinGW\bin\g++.exe`).
 
 ---
 
-## Milestone 1: Rendering Foundation Highlights
+## Key Features
 
-1. **Window & Coordinate System**:
-   - Initial window size: `1000 x 600`.
-   - Consistent orthographic coordinate system: `[0, 1000] x [0, 600]`.
-   - **Aspect-Ratio-Locked Viewport (Letterboxing/Pillarboxing)**:
-     Window resizing and fullscreen mode maintain 100% visibility of all scene objects without distortion or clipping.
-2. **Atmosphere & Scenery**:
-   - Dark futuristic night sky with vertical gradient and cyber-moon energy sphere.
-   - **Three Parallax Skyline Layers**:
-     - *Layer 1 (Distant)*: Tall dark purple/indigo silhouettes with communications spires and faint window grids.
-     - *Layer 2 (Midground)*: Water towers, antennas, and neon magenta top trims.
-     - *Layer 3 (Near Background)*: Closer building silhouettes with glowing cyan ledges and facade struts.
-3. **Playable Rooftops & Ground**:
-   - Neon abyss / horizon fog baseline at the city bottom.
-   - 4 distinct rooftop platforms featuring **visible top surface slabs**, **darker side faces with panel grooves**, and **neon trim edge runners** (cyan & magenta).
-4. **Geometric Player Character**:
-   - Staged on the starting rooftop at `(160, 210)`.
-   - Cyber-runner silhouette with cybernetic boots, tech-jacket, glowing cyan visor, and fluttering magenta tech-scarf.
-5. **HUD & Controls**:
-   - Stylized bitmap game title `"ROOFTOP REBELS"` with magenta drop-shadow.
-   - Subtitle badge and control guide.
+1. **Frame-Rate Independent Physics & Parkour Controller** (`include/Player.h`, `include/Physics.h`):
+   - Sub-stepped (`<= 1/120s`) trapezoidal integration with safe delta-time clamping (`MAX_DELTA_TIME = 0.05s`).
+   - Smooth horizontal acceleration, braking, ground/slide/air friction, jump buffering, overhead ceiling collision checks, and swept platform-top landing resolution.
+   - **Power-Sliding (`S` / `Down`)**: Reduces collision hitbox height from `50 px` to `24 px` while preserving feet bottom `Y`, preventing stand-up underneath low overhead `SlideBarrier` gates.
+   - **Designated Wall Jumping (`W` / `Up`)**: Bidirectional wall-slide damping and kick impulses away from designated neon green `WallJumpSurface` walls.
+2. **Multi-Mission Campaign, Dynamic Hazards & Scrolling Camera** (`include/Level.h`, `include/MapManager.h`, `include/MapDefinition.h`, `include/Camera.h`):
+   - **All 3 Maps Unlocked from Start** via the interactive **Mission Sector Select** (`[M]`, `[1/2/3]`, `[A/D]`, `[Left/Right]`, or mouse click) with per-map themed previews, difficulty, estimated duration, collectible progress, and best times.
+   - **Map 01: Neon District (`[0, 24500]`)**: Extended 6-sector cyberpunk skyline preserving the classic opening rooftops and 3 original data shards, expanding into dual upper/lower skyways, hover-trams, wall-jump shafts, collapsing walkways, 7 checkpoints, and 10 collectibles.
+   - **Map 02: Industrial Wasteland (`[0, 24900]`)**: Smelter megastructure featuring horizontal/vertical freight cranes, collapsing slag catwalks, periodic scorching steam vents, pressurized `SteamBoost` updraft towers lifting runners onto optional overhead girder routes, 6 checkpoints, and 10 collectibles.
+   - **Map 03: NEXUS Corporate Spire (`[0, 23600]`, vertical ascent to `y = 1440`)**: Multi-tier skyscraper climb with 4 vertical wall-jump elevator shafts, orbital gondolas, phased timed laser security gates, fragile glass sky-chasms, vertical camera tracking, heightened NEXUS Drone pursuit, 7 checkpoints, 12 collectibles, and a Data-Core Extraction Helipad.
+   - **Multi-Type Collectibles (`DataFragment` System)**: Encrypted Data Shards (`+150 pts`), Energy Cores (`+250 pts`, restores `+1` life up to 4 and grants temporary shield), and NEXUS Access Keys (`+400 pts`, jams active NEXUS Security Drone Lock-On & resets cooldown).
+3. **Procedural Cyberpunk Music & Event-Driven SFX Engine** (`include/AudioEngine.h`, `src/AudioEngine.cpp`, linked via `-lwinmm`):
+   - 100% original procedurally synthesized stereo cyberpunk music loops (Main Menu, Neon District, Industrial Wasteland, NEXUS Corporate Spire, Victory, Game Over) and 27 event-driven action SFX mixed simultaneously with soft-limiting and proximity-modulated drone hover ambience (no copyrighted third-party assets).
+   - Independent Master, Music, and SFX volume controls, global Mute (`[V]`), smooth pause ducking, and deduplicated track switching.
+4. **2.5D Cyberpunk Cityscape, Articulated Runner, NEXUS Security Drone & Time-Trial UI** (`include/Renderer.h`, `include/CityRenderer.h`, `include/PlayerRenderer.h`, `include/Drone.h`, `include/DroneRenderer.h`, `include/DataFragment.h`, `include/FragmentRenderer.h`):
+   - `MM:SS.HH` digital stopwatch excluding menu and pause time, with per-map best-time files (`best_time.txt`, `best_time_map2.txt`, `best_time_map3.txt`) and campaign progress persistence (`campaign_progress.txt`).
 
 ---
 
-## Build & Run from Command Line (PowerShell)
+## Build & Run Instructions
 
-### Compile:
+### Option 1: Build & Run from PowerShell (Command Line)
+
+Run the following commands from the repository root (`c:\Users\suman\Documents\ALL Projects\Rooftop-Game`):
+
+#### Compile (Strict Release Build):
 ```powershell
-& "C:\Program Files\CodeBlocks\MinGW\bin\g++.exe" -Iinclude -Wall -Wextra -Werror -O2 main.cpp src/Renderer.cpp -lfreeglut -lopengl32 -lglu32 -o RooftopRebels.exe
+& "C:\Program Files\CodeBlocks\MinGW\bin\g++.exe" -std=c++17 -static-libgcc -static-libstdc++ -Iinclude -Wall -Wextra -Wpedantic -Werror -O2 main.cpp src/AudioEngine.cpp src/Renderer.cpp src/CityRenderer.cpp src/PlayerRenderer.cpp src/DroneRenderer.cpp src/Drone.cpp src/FragmentRenderer.cpp src/DataFragment.cpp src/MapManager.cpp src/Player.cpp src/Physics.cpp src/Level.cpp src/Camera.cpp -lfreeglut -lopengl32 -lglu32 -lwinmm -o RooftopRebels.exe
 ```
 
-### Run:
+#### Compile (Code::Blocks Compatible Debug Build):
+```powershell
+& "C:\Program Files\CodeBlocks\MinGW\bin\g++.exe" -std=c++17 -Wall -g -Iinclude main.cpp src/AudioEngine.cpp src/Renderer.cpp src/CityRenderer.cpp src/PlayerRenderer.cpp src/DroneRenderer.cpp src/Drone.cpp src/FragmentRenderer.cpp src/DataFragment.cpp src/MapManager.cpp src/Player.cpp src/Physics.cpp src/Level.cpp src/Camera.cpp -lfreeglut -lopengl32 -lglu32 -lwinmm -o bin/Debug/RooftopRebels.exe
+```
+
+#### Run:
 ```powershell
 .\RooftopRebels.exe
 ```
 
-### Controls:
-- **[ESC]** or **[Q]**: Safely exit the application.
-- Standard **[X]** window button triggers safe shutdown callback.
+---
+
+### Option 2: Build & Run in Code::Blocks IDE
+
+1. Open [`RooftopRebels.cbp`](file:///c:/Users/suman/Documents/ALL%20Projects/Rooftop-Game/RooftopRebels.cbp) in **Code::Blocks 20.03** (**File -> Open...**).
+2. Select the **Debug** or **Release** target in the toolbar.
+3. Press **`F9`** (**Build -> Build and run**).
 
 ---
 
-## Opening & Running in Code::Blocks
+## Controls
 
-A preconfigured project file [`RooftopRebels.cbp`](file:///c:/Users/suman/Documents/ALL%20Projects/Rooftop-Game/RooftopRebels.cbp) is ready in the repository root:
+| Key | Action |
+|---|---|
+| **[A / D]** or **[Left / Right Arrow]** | Move left and right (or cycle missions in Mission Select) |
+| **[Space]** | Jump (or quick-launch / deploy / recover) |
+| **[S]** or **[Down Arrow]** | Slide under low overhead barriers (while grounded) |
+| **[W]** or **[Up Arrow]** | Wall jump when touching a designated neon green wall surface |
+| **[M]** | Open Mission Select (or return to Main Menu from Mission Select) |
+| **[1 / 2 / 3]** or **Left Click** | Direct card selection / launch inside Mission Select |
+| **[N]** | Advance directly to the next mission on Victory |
+| **[V]** | Toggle audio mute |
+| **[- / =]** | Decrease / Increase Music volume |
+| **[[ / ]]** | Decrease / Increase SFX volume |
+| **[9 / 0]** | Decrease / Increase Master volume |
+| **[P]** | Pause / Resume time trial |
+| **[R]** | Restart current mission from the beginning (`00:00.00`) |
+| **[Enter]** | Open Mission Select from Main Menu, or deploy selected mission |
+| **[Esc]** or **[Q]** | Exit game |
 
-1. Open `RooftopRebels.cbp` in **Code::Blocks** (**File -> Open...**).
-2. Press **`F9`** (or **Build -> Build and run**).
+---
 
-The project configuration automatically includes:
-- Include path `include/` and `C:/Program Files/CodeBlocks/MinGW/x86_64-w64-mingw32/include`
-- Source files `main.cpp` and `src/Renderer.cpp`
-- Libraries `freeglut`, `opengl32`, `glu32`
+## Testing & Verification
+
+See [`docs/TEST_PLAN.md`](file:///c:/Users/suman/Documents/ALL%20Projects/Rooftop-Game/docs/TEST_PLAN.md) for the complete Milestone 7 regression test matrix, reproduction steps, actual results, and known limitations.
