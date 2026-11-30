@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Rooftop Rebels — Cyberpunk 2.5D Parkour</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <main class="shell">
+        <div class="stage-wrap">
+            <canvas id="gameCanvas" width="1000" height="600"></canvas>
+            <div id="audioHint" class="audio-hint">Click anywhere or press any key to activate Cyberpunk Synth Audio</div>
+        </div>
+
+        <div class="touch-controls" aria-label="Touch Controls">
+            <div class="touch-group">
+                <button id="btnLeft" type="button">◀</button>
+                <button id="btnRight" type="button">▶</button>
+                <button id="btnSlide" type="button">SLIDE</button>
+            </div>
+            <div class="touch-group">
+                <button id="btnMaps" type="button">MAPS</button>
+                <button id="btnWall" type="button">WALL</button>
+                <button id="btnJump" type="button" class="primary">JUMP</button>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
